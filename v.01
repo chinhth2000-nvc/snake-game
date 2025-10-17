@@ -1,0 +1,182 @@
+# snake_game.py: Lập trình Game Rắn cổ điển bằng Python và thư viện Turtle
+
+import turtle
+import time
+import random
+
+# Thiết lập tốc độ ban đầu của trò chơi
+# Tốc độ càng thấp, rắn di chuyển càng nhanh. 
+# Mặc định là 0.1 giây giữa các lần di chuyển.
+delay = 0.1
+
+# Điểm số
+score = 0
+high_score = 0
+
+# --- THIẾT LẬP MÀN HÌNH GAME ---
+wn = turtle.Screen()
+wn.title("Game Rắn Python - Phiên bản Nokia")
+wn.bgcolor("#2c3e50") # Màu nền xanh đậm đẹp mắt
+wn.setup(width=600, height=600)
+wn.tracer(0) # Tắt cập nhật màn hình tự động, giúp hoạt ảnh mượt mà hơn
+
+# --- ĐẦU RẮN (SNAKE HEAD) ---
+head = turtle.Turtle()
+head.speed(0) # Tốc độ vẽ nhanh nhất
+head.shape("square")
+head.color("#2ecc71") # Màu xanh lá cây
+head.penup() # Không để lại dấu vết khi di chuyển
+head.goto(0, 0)
+head.direction = "stop" # Hướng di chuyển ban đầu
+
+# --- THỨC ĂN (FOOD) ---
+food = turtle.Turtle()
+food.speed(0)
+food.shape("circle")
+food.color("#e74c3c") # Màu đỏ
+food.penup()
+food.goto(0, 100)
+
+# --- THÂN RẮN (SNAKE BODY) VÀ BẢNG ĐIỂM (PEN) ---
+segments = [] # Danh sách lưu trữ các đốt thân rắn
+
+# Bảng điểm hiển thị
+pen = turtle.Turtle()
+pen.speed(0)
+pen.shape("square")
+pen.color("white")
+pen.penup()
+pen.hideturtle()
+pen.goto(0, 260)
+pen.write("Điểm: 0  Điểm Cao: 0", align="center", font=("Courier", 24, "normal"))
+
+# --- CÁC HÀM ĐIỀU KHIỂN RẮN (CONTROLS) ---
+
+def go_up():
+    if head.direction != "down":
+        head.direction = "up"
+
+def go_down():
+    if head.direction != "up":
+        head.direction = "down"
+
+def go_left():
+    if head.direction != "right":
+        head.direction = "left"
+
+def go_right():
+    if head.direction != "left":
+        head.direction = "right"
+
+# --- HÀM DI CHUYỂN RẮN ---
+
+def move():
+    if head.direction == "up":
+        y = head.ycor()
+        head.sety(y + 20)
+
+    if head.direction == "down":
+        y = head.ycor()
+        head.sety(y - 20)
+
+    if head.direction == "left":
+        x = head.xcor()
+        head.setx(x - 20)
+
+    if head.direction == "right":
+        x = head.xcor()
+        head.setx(x + 20)
+
+# --- HÀM RESET GAME KHI THUA ---
+def reset_game():
+    global score, delay
+    
+    # Dừng rắn
+    head.direction = "stop"
+    
+    # Ẩn và xóa tất cả các đốt thân rắn
+    for segment in segments:
+        segment.goto(1000, 1000) # Di chuyển ra khỏi màn hình
+    segments.clear()
+    
+    # Di chuyển đầu rắn về vị trí bắt đầu
+    head.goto(0, 0)
+    
+    # Reset điểm số và tốc độ
+    delay = 0.1
+    score = 0
+    pen.clear()
+    pen.write(f"Điểm: {score}  Điểm Cao: {high_score}", align="center", font=("Courier", 24, "normal"))
+
+# --- XỬ LÝ ĐẦU VÀO TỪ BÀN PHÍM ---
+wn.listen()
+wn.onkey(go_up, "w")      # Dùng W, A, S, D
+wn.onkey(go_down, "s")
+wn.onkey(go_left, "a")
+wn.onkey(go_right, "d")
+
+wn.onkey(go_up, "Up")     # Dùng Phím Mũi Tên
+wn.onkey(go_down, "Down")
+wn.onkey(go_left, "Left")
+wn.onkey(go_right, "Right")
+
+# --- VÒNG LẶP GAME CHÍNH ---
+while True:
+    wn.update() # Luôn cập nhật màn hình trong vòng lặp
+
+    # 1. KIỂM TRA VA CHẠM VỚI BIÊN (TƯỜNG)
+    if head.xcor() > 290 or head.xcor() < -290 or head.ycor() > 290 or head.ycor() < -290:
+        reset_game()
+        time.sleep(1) # Tạm dừng 1 giây để người chơi nhận biết
+
+    # 2. KIỂM TRA VA CHẠM VỚI THỨC ĂN
+    if head.distance(food) < 20: # Nếu khoảng cách nhỏ hơn 20 pixels (kích thước một ô)
+        # Di chuyển thức ăn đến vị trí ngẫu nhiên mới
+        x = random.randint(-280, 280)
+        y = random.randint(-280, 280)
+        food.goto(x, y)
+
+        # Thêm một đốt mới vào thân rắn (Segment)
+        new_segment = turtle.Turtle()
+        new_segment.speed(0)
+        new_segment.shape("square")
+        new_segment.color("#2980b9") # Màu xanh dương cho thân rắn
+        new_segment.penup()
+        segments.append(new_segment)
+
+        # Tăng tốc độ và điểm số
+        delay -= 0.001 # Giảm độ trễ để tăng tốc
+        score += 10
+        if score > high_score:
+            high_score = score
+        
+        # Cập nhật bảng điểm
+        pen.clear()
+        pen.write(f"Điểm: {score}  Điểm Cao: {high_score}", align="center", font=("Courier", 24, "normal"))
+
+    # 3. DI CHUYỂN CÁC ĐỐT THÂN RẮN
+    # Di chuyển đốt cuối cùng đến vị trí của đốt ngay trước nó
+    for index in range(len(segments)-1, 0, -1):
+        x = segments[index-1].xcor()
+        y = segments[index-1].ycor()
+        segments[index].goto(x, y)
+
+    # Di chuyển đốt đầu tiên của thân (segments[0]) đến vị trí của đầu rắn (head)
+    if len(segments) > 0:
+        x = head.xcor()
+        y = head.ycor()
+        segments[0].goto(x, y)
+
+    # Thực hiện di chuyển đầu rắn
+    move()
+
+    # 4. KIỂM TRA VA CHẠM VỚI THÂN RẮN
+    for segment in segments:
+        if segment.distance(head) < 20: # Khoảng cách nhỏ hơn 20 nghĩa là va chạm
+            reset_game()
+            time.sleep(1) # Tạm dừng 1 giây
+
+    # Đợi một chút (delay) để kiểm soát tốc độ game
+    time.sleep(delay)
+
+wn.mainloop() # Giữ màn hình mở
